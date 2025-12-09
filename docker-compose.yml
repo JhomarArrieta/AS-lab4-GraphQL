@@ -1,0 +1,61 @@
+version: '3.8'
+
+services:
+  # 1. Base de Datos MySQL
+  mysql:
+    image: mysql:8.0
+    container_name: mysql-creditos
+    environment:
+      MYSQL_ROOT_PASSWORD: 1234  # Tu contraseña configurada
+      MYSQL_DATABASE: as-lab4    # Tu base de datos configurada
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+    networks:
+      - bank-network
+
+  # 2. Tu Aplicación Spring Boot (creditosonline)
+  creditos-app:
+    build: .
+    container_name: creditosonline-app
+    ports:
+      - "8080:8080"
+    depends_on:
+      - mysql
+    environment:
+      # Conectamos al servicio 'mysql' definido arriba, a la BD 'as-lab4' con clave '1234'
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/as-lab4?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: 1234
+    networks:
+      - bank-network
+
+  # 3. Prometheus (Recolector de métricas)
+  prometheus:
+    image: prom/prometheus
+    container_name: prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml
+    networks:
+      - bank-network
+
+  # 4. Grafana (Visualizador de métricas)
+  grafana:
+    image: grafana/grafana
+    container_name: grafana
+    ports:
+      - "3000:3000"
+    depends_on:
+      - prometheus
+    networks:
+      - bank-network
+
+volumes:
+  mysql-data:
+
+networks:
+  bank-network:
+    driver: bridge

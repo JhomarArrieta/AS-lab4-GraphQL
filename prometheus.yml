@@ -1,0 +1,10 @@
+global:
+  scrape_interval: 15s
+
+scrape_configs:
+  - job_name: 'spring-actuator'
+    metrics_path: '/actuator/prometheus'
+    scrape_interval: 5s
+    static_configs:
+      # El nombre 'creditos-app' debe coincidir con el nombre del servicio en docker-compose
+      - targets: ['creditosonline-app:8080']
