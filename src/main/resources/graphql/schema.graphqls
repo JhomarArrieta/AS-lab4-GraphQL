@@ -1,0 +1,38 @@
+# Definición de tipos (Entidades)
+
+type Customer {
+    id: ID!
+    fullName: String!
+    documentNumber: String!
+    credits: [Credit]
+}
+
+type Credit {
+    id: ID!
+    amount: Float!
+    status: String!
+    category: String!
+    requestDate: String!
+    customer: Customer
+}
+
+# Definición de Consultas (Queries) - Para leer datos
+type Query {
+    # Consultar un crédito por su ID
+    creditById(id: ID!): Credit
+
+    # Listar créditos por categoría (Ej: "Vivienda", "Personal")
+    creditsByCategory(category: String!): [Credit]
+
+    # Listar todos los clientes
+    allCustomers: [Customer]
+}
+
+# Definición de Mutaciones (Mutations) - Para crear o modificar datos
+type Mutation {
+    # Crear un nuevo cliente
+    createCustomer(fullName: String!, documentNumber: String!): Customer
+
+    # Otorgar (crear) un crédito a un cliente existente
+    createCredit(customerId: ID!, amount: Float!, category: String!): Credit
+}
